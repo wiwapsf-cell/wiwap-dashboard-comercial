@@ -200,3 +200,21 @@
   .sdr-krow { grid-template-columns: 1fr 1fr; }
   .sdr-horario-grid { grid-template-columns: 1fr 1fr; }
 }
+
+/* Agenda por executivo: faixas independentes e total reconciliado. */
+#sdr-horario-grid{display:block}
+#sdr-horario-grid .agenda-executive-row>h3,#sdr-horario-grid .agenda-general-row>h3{margin:0;padding:16px 18px;font-size:14px;color:var(--tx);background:var(--bg);border-bottom:1px solid var(--border)}
+#sdr-horario-grid .agenda-slot-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+#sdr-horario-grid .agenda-executive-row{border-bottom:1px solid var(--border)}
+#sdr-horario-grid .agenda-range-note{font-size:11px;line-height:1.6;color:var(--muted);margin:0;padding:10px 18px;border-top:1px solid var(--border)}
+#sdr-horario-grid .agenda-general-grid .sdr-hcol{display:block;max-width:none}
+#sdr-horario-grid .agenda-general-grid .sdr-hbar{max-width:500px}
+#sdr-horario-grid .agenda-outside{font-size:12px;color:var(--muted);padding:14px 18px;border-top:1px solid var(--border);line-height:1.7}
+#sdr-horario-grid .agenda-outside summary{cursor:pointer;font-weight:600}
+@media(max-width:1000px){#sdr-horario-grid .sdr-hcol-top{align-items:flex-start;flex-direction:column;gap:8px}}
+@media(max-width:650px){#sdr-horario-grid .agenda-slot-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#sdr-horario-grid .sdr-hcol{border-bottom:1px solid var(--border);padding:14px}#sdr-horario-grid .sdr-hcol:nth-child(2){border-right:0}}
+#sdr-horario-grid .agenda-general-grid .sdr-hcol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 24px}
+#sdr-horario-grid .agenda-general-grid .sdr-hcol-top,#sdr-horario-grid .agenda-general-grid .sdr-hbar,#sdr-horario-grid .agenda-general-grid .sdr-media-row{grid-column:1/-1}
+#sdr-horario-grid .agenda-general-grid .sdr-hcol-top{flex-direction:row;align-items:center}
+#sdr-horario-grid .agenda-general-grid .sdr-hbar{max-width:none}
+@media(max-width:650px){#sdr-horario-grid .agenda-general-grid .sdr-hcol{grid-template-columns:repeat(2,minmax(0,1fr))}#sdr-horario-grid .agenda-general-grid .sdr-pct-row{grid-column:1/-1}}

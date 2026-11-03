@@ -6,7 +6,7 @@
 ═══════════════════════════════════════════════════════ */
 
 // ── Normaliza horário incluindo 16h ──────────────────────────────
-const SDR_SLOTS = ['Às 11h', 'Às 15h', 'Às 16h', 'Outro'];
+const SDR_SLOTS = ['Às 10h', 'Às 11h', 'Às 14h', 'Às 15h', 'Às 17h'];
 const SDR_SHOWUP_META = 50; // meta de show-up e agendamento %
 
 // ── Utilitários locais ───────────────────────────────────────────
@@ -998,17 +998,6 @@ function agendaClock(now=new Date()){
  const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(now).map(x=>[x.type,x.value]));
  return {date:`${p.year}-${p.month}-${p.day}`,minute:Number(p.hour)*60+Number(p.minute)};
 }
-function agendaEnded(r,now=new Date()){
- if(!r.dt_apresentacao)return false;
- const clock=agendaClock(now);if(r.dt_apresentacao<clock.date)return true;if(r.dt_apresentacao>clock.date)return false;
- const cutoff={'Às 11h':720,'Às 15h':960,'Às 16h':1020,'Outro':1140};
- return clock.minute >= cutoff[normalizeHorarioSDR(r.horario_agenda)||'Outro'];
-}
-function normalizeHorarioSDR(raw){
- const v=String(raw||'').trim();const h=v.match(/\b(\d{1,2})h\b/i);
- if(h)return ({11:'Às 11h',15:'Às 15h',16:'Às 16h'})[Number(h[1])]||'Outro';
- return 'Outro';
-}
 function sdrShowup(r){
  const entry=parseDateBR(nstr(novo(r.id_bitrix),'[Show-up] Data entrada'));
  return !!entry&&entry===r.dt_apresentacao;
@@ -1032,18 +1021,53 @@ function renderSDRKpis(){
  ];
  document.getElementById('sdr-kpis').innerHTML=cards.map(([label,value,description,color])=>`<div class="sdr-kc ${color}"><div class="sdr-kl">${label}</div><div class="sdr-kv ${color}">${value}</div><div class="sdr-ks">${description}</div></div>`).join('');
 }
+const AGENDA_EXECUTIVE_SCHEDULES=[
+ {name:'Patrícia Rezende',slots:['Às 10h','Às 14h','Às 17h']},
+ {name:'Vinicius Pedro',slots:['Às 11h','Às 15h','Às 17h']}
+];
+function agendaStartMinute(raw){
+ const v=String(raw||'').trim();
+ // Captura o horário, e não o número de “Opção 5 - Às 17h”.
+ const match=v.match(/\b(\d{1,2})\s*h(?:\s*(\d{2}))?\b/i)||v.match(/\b(\d{1,2}):(\d{2})\b/);
+ if(!match)return null;
+ const hour=Number(match[1]),minute=Number(match[2]||0);
+ return hour>=0&&hour<=23&&minute>=0&&minute<60?hour*60+minute:null;
+}
+function agendaEnded(r,now=new Date()){
+ if(!r.dt_apresentacao)return false;
+ const clock=agendaClock(now);if(r.dt_apresentacao<clock.date)return true;if(r.dt_apresentacao>clock.date)return false;
+ const start=agendaStartMinute(r.horario_agenda);
+ // Mantém uma hora para encerramento de cada faixa; desconhecidos até 19h.
+ return clock.minute >= (start===null?1140:start+60);
+}
+function normalizeHorarioSDR(raw){
+ const minute=agendaStartMinute(raw);
+ return minute!==null&&minute%60===0?'Às '+minute/60+'h':'Outro';
+}
+function agendaScheduleRows(marked,name){return marked.filter(r=>normName(r.responsavel)===normName(name));}
+function agendaScheduledGroups(marked){
+ return AGENDA_EXECUTIVE_SCHEDULES.map(schedule=>{
+  const rows=agendaScheduleRows(marked,schedule.name);
+  return {...schedule,rows,unlisted:rows.filter(r=>!schedule.slots.includes(normalizeHorarioSDR(r.horario_agenda)))};
+ });
+}
 function renderSDRHorario(){
  const el=document.getElementById('sdr-horario-grid');if(!el)return;
  const ref=sdrDiaRef(),clock=agendaClock(),marked=agendaRecords().filter(r=>r.dt_apresentacao===ref);
- function column(slot,rows){
+ function column(label,rows,slot){
   const present=rows.filter(sdrShowup).length;
   const pending=rows.filter(r=>!sdrShowup(r)&&!agendaEnded(r)).length;
   const unrecorded=rows.filter(r=>!sdrShowup(r)&&agendaEnded(r)).length;
   const rate=rows.length?100*present/rows.length:null;
-  const start={'Às 11h':660,'Às 15h':900,'Às 16h':960,'Outro':0};
-  const status=!rows.length?'Sem agenda':ref>clock.date||(ref===clock.date&&clock.minute<(start[slot]||0))?'Aguardando horário':pending?'Em andamento':'Encerrado';
-  return `<div class="sdr-hcol"><div class="sdr-hcol-top"><div class="sdr-slot-lbl">${slot}</div><span class="sdr-status-tag ${pending?'sdr-st-pending':'sdr-st-done'}">${status}</span></div><div class="sdr-big-row"><span class="sdr-agend">${rows.length}</span><span class="sdr-agend-lbl">agendadas</span></div><div class="sdr-pres-row"><span class="sdr-pres">${present}</span><span class="sdr-pres-lbl">presentes</span></div><div class="sdr-pct-row"><span class="sdr-pct-val">${rate===null?'—':rate.toFixed(1)+'%'}</span><span class="sdr-pct-lbl">presentes / agendadas</span></div><div class="sdr-hbar"><div class="sdr-hbar-fill" style="width:${rate||0}%;background:var(--teal)"></div></div><div class="sdr-media-row"><span>${pending} aguardando horário<br>${unrecorded} sem presença registrada</span></div></div>`;
+  const start=slot?agendaStartMinute(slot):null;
+  const beforeStart=ref>clock.date||(ref===clock.date&&(start!==null?clock.minute<start:rows.every(r=>{const at=agendaStartMinute(r.horario_agenda);return at!==null&&clock.minute<at})));
+  const status=!rows.length?'Sem agenda':beforeStart?'Aguardando horário':pending?'Em andamento':'Encerrado';
+  return `<div class="sdr-hcol"><div class="sdr-hcol-top"><div class="sdr-slot-lbl">${label}</div><span class="sdr-status-tag ${pending?'sdr-st-pending':'sdr-st-done'}">${status}</span></div><div class="sdr-big-row"><span class="sdr-agend">${rows.length}</span><span class="sdr-agend-lbl">agendadas</span></div><div class="sdr-pres-row"><span class="sdr-pres">${present}</span><span class="sdr-pres-lbl">presentes</span></div><div class="sdr-pct-row"><span class="sdr-pct-val">${rate===null?'—':rate.toFixed(1)+'%'}</span><span class="sdr-pct-lbl">presentes / agendadas</span></div><div class="sdr-hbar"><div class="sdr-hbar-fill" style="width:${rate||0}%;background:var(--teal)"></div></div><div class="sdr-media-row"><span>${pending} aguardando horário<br>${unrecorded} sem presença registrada</span></div></div>`;
  }
- el.innerHTML=SDR_SLOTS.map(slot=>column(slot,marked.filter(r=>normalizeHorarioSDR(r.horario_agenda)===slot))).join('')+column('Total',marked);
- const title=el.parentElement.querySelector('.ps');if(title)title.textContent='Dia de referência: '+ref.split('-').reverse().join('/')+'. Ausência de presença antes do encerramento do horário não é no-show.';
+ const groups=agendaScheduledGroups(marked);
+ const displayed=new Set(groups.flatMap(g=>g.rows.filter(r=>g.slots.includes(normalizeHorarioSDR(r.horario_agenda)))));
+ const outside=marked.filter(r=>!displayed.has(r));
+ el.innerHTML=groups.map(g=>`<section class="agenda-executive-row"><h3>${botEscape(g.name)}</h3><div class="agenda-slot-grid">${g.slots.map(slot=>column(slot,g.rows.filter(r=>normalizeHorarioSDR(r.horario_agenda)===slot),slot)).join('')}${column('Total '+botEscape(g.name.split(' ')[0]),g.rows)}</div>${g.unlisted.length?`<p class="agenda-range-note">${g.unlisted.length} reunião(ões) deste responsável fora dos três horários atuais: incluídas no subtotal da pessoa.</p>`:''}</section>`).join('')+`<section class="agenda-general-row"><h3>Total geral do dia</h3><div class="agenda-general-grid">${column('Todos os responsáveis e horários',marked)}</div></section>`+
+ (outside.length?`<details class="agenda-outside"><summary>${outside.length} reunião(ões) fora das faixas exibidas — mantidas nos totais</summary><p>Os subtotais de Patrícia e Vinicius incluem todos os horários da pessoa. O total geral também inclui outros responsáveis. Atribuição pelo responsável atual no CRM.</p><ul>${outside.slice(0,50).map(r=>`<li>#${botEscape(r.id_bitrix)} · ${botEscape(r.responsavel||'Sem responsável')} · ${botEscape(r.horario_agenda||'Horário não informado')}</li>`).join('')}</ul></details>`:'');
+ const title=el.parentElement.querySelector('.ps');if(title)title.textContent='Dia de referência: '+ref.split('-').reverse().join('/')+'. Por responsável atual no CRM. Ausência de presença antes do encerramento do horário não é no-show.';
 }

@@ -27,3 +27,17 @@ Testados deduplicação de respostas, resposta a template antigo, agenda sem tem
 Comercial passa a exibir Reuniões previstas pela data da reunião, incluindo agendas criadas antes do período, e mantém separadamente Agendamentos gerados pela primeira data de criação da agenda. São métricas distintas: nos prints enviados, 26 previstas para hoje e 13 criadas hoje. Presenças seguem a data da reunião. Os três indicadores devem coincidir com os respectivos cards da guia Agendas para a mesma base e os mesmos filtros.
 
 Os cartões individuais exibem apenas os cinco executivos ativos da lista existente, retirando Elizabete Soares e o agrupamento Sem responsável. Nenhum dado foi excluído da base e nenhuma outra guia foi alterada. O resumo geral continua incluindo toda a base do filtro; por isso pode exceder a soma dos cinco cartões. Essa abrangência aparece na página. Os seis indicadores de cada executivo têm a mesma hierarquia visual, sem bloco especial para respostas. Detalhes de mensagens e IDs continuam disponíveis.
+
+## Horários por executivo — 03/11/2026
+Presença por horário agora tem duas faixas:
+- Patrícia Rezende: 10h, 14h e 17h, com subtotal da pessoa.
+- Vinicius Pedro: 11h, 15h e 17h, com subtotal da pessoa.
+- Total geral do dia para todos os responsáveis e horários da base filtrada.
+
+A divisão usa o responsável atual do lead no CRM e o horário efetivamente informado no campo de agenda. O número da opção (por exemplo “Opção 5 - Às 17h”) não é interpretado como horário. As duas faixas de 17h são independentes. Variações de acento/maiúsculas nos nomes são normalizadas.
+
+As colunas de 16h e Outro foram removidas da faixa visual. Reuniões antigas ou fora dos novos horários não são excluídas: entram no subtotal da pessoa e no total geral, com aviso e detalhes expansíveis dos registros fora das faixas. Reuniões de outros responsáveis entram apenas no total geral. Por isso a soma dos três horários pode ser menor que o subtotal quando há agendas fora da grade atual.
+
+Continua usando o dia de referência (fim do período selecionado) e respeita o filtro de hunter existente. Percentual = presentes / todas as reuniões de cada recorte. Presença exige entrada no Show-up na data da reunião. Mantida a regra de uma hora para encerramento: 10h termina às 11h, 14h às 15h, 17h às 18h; não classifica ausência antecipadamente.
+
+Apenas js/sdr.js e css/sdr.css foram ajustados, além destas instruções. Outros scripts e HTML preservados a partir do ZIP do GitHub enviado em 03/11. Testes com a base consultada: total 47, 17h de Patrícia=3 e Vinicius=4, separação de presenças, filtro de hunter e celular sem overflow. Nenhuma publicação automática ou alteração em n8n.
