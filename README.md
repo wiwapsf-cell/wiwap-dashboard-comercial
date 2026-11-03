@@ -41,3 +41,14 @@ As colunas de 16h e Outro foram removidas da faixa visual. Reuniões antigas ou 
 Continua usando o dia de referência (fim do período selecionado) e respeita o filtro de hunter existente. Percentual = presentes / todas as reuniões de cada recorte. Presença exige entrada no Show-up na data da reunião. Mantida a regra de uma hora para encerramento: 10h termina às 11h, 14h às 15h, 17h às 18h; não classifica ausência antecipadamente.
 
 Apenas js/sdr.js e css/sdr.css foram ajustados, além destas instruções. Outros scripts e HTML preservados a partir do ZIP do GitHub enviado em 03/11. Testes com a base consultada: total 47, 17h de Patrícia=3 e Vinicius=4, separação de presenças, filtro de hunter e celular sem overflow. Nenhuma publicação automática ou alteração em n8n.
+
+## Equipe e metas vigentes — 03/11/2026, atualização final
+Acompanhamento e Comercial exibem apenas Patrícia Rezende e Vinicius Pedro nos cartões e no filtro de executivos dessas duas guias. Outros responsáveis continuam no histórico das demais guias. Ao entrar nessas duas páginas com uma seleção antiga, o filtro volta para Todos.
+
+Meta mensal de faturamento: Patrícia R$ 60.000; Vinicius R$ 40.000; time R$ 100.000. O Acompanhamento usa somente o faturamento da equipe ativa no resumo, ticket, projeção, gráficos e comparativos. Meta e restante variam com a seleção. Progresso mensal é faturamento/meta, em reais, e não contagem de setups dividida pela antiga meta de 47. O gráfico de metas usa os dois valores individuais. Removida a linha antiga de meta mensal de setups do gráfico acumulado, pois o objetivo informado é financeiro.
+
+A meta semanal existente de 12 setups por executivo foi mantida: 24 para os dois. Não foi criada uma nova meta semanal financeira. O mês de referência e a projeção por dias úteis seguem o comportamento anterior do painel.
+
+Comercial mantém seu resumo geral da base filtrada, para reconciliação com Agendas; os cartões individuais passam a apenas dois. As faixas de horários e cálculos de Agendas da entrega anterior foram preservados. Nenhum dado histórico foi excluído e nenhum fluxo n8n foi alterado.
+
+Testados metas totais/individuais, progresso e restante com faturamento sintético, exclusão de outros executivos do faturamento da equipe, filtro contextual, gráfico de metas, apresentação móvel e preservação dos horários das 17h por pessoa. Testes não são auditoria de valores financeiros ao vivo. Publicação manual pelo GitHub.

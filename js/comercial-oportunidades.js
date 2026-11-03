@@ -54,10 +54,22 @@ function commercialExecutiveCard(name,rows){
 renderFunil=function(){
  const root=document.getElementById('commercial-opportunities');if(!root)return;
  const rows=commercialOpportunityRows(flowRecords.filter(byHunter)),m=commercialStats(rows);
- const activeExecutives=HUNTERS_WHITELIST.filter(name=>botNorm(name)!=='elizabete soares');
+ const activeExecutives=ACOMP_TEAM;
  const names=new Set(activeExecutives.filter(name=>!selectedHunter||canonHunter(name)===canonHunter(selectedHunter)));
  const groups=[...names].map(name=>({name,rows:rows.filter(x=>(canonHunter(x.r.responsavel)||'Sem responsável')===name)}));
  root.innerHTML=`<div class="co-heading"><div><span class="co-eyebrow">GESTÃO DA OPERAÇÃO · COMERCIAL</span><h2>Agenda e produtividade da equipe.</h2><p>Reuniões previstas pela data da reunião; agendamentos gerados pela data de criação da agenda. Todas as origens.</p></div><span class="co-pill">${m.reached} leads com envio</span></div><div class="co-summary">${[['Reuniões previstas',m.scheduled,'Data da reunião · todas as origens'],['Presentes',m.present,'Data da reunião · todas as origens'],['Agendamentos gerados',m.meetings,'Data de criação da agenda'],['Templates enviados',m.sends,'Retomada Ativa · aceitos no período'],['Leads que responderam',m.replies,'Resposta no período após retomada'],['Em contato solicitado',m.contact,'Etapa atual · todas as origens']].map(([label,n,desc])=>`<div><span>${label}</span><strong>${n}</strong><small>${desc}</small></div>`).join('')}</div><div class="co-section-title"><h3>Operação por executivo</h3><span>Responsável atual no CRM · leads únicos em cada indicador</span></div><div class="co-grid">${groups.map(g=>commercialExecutiveCard(g.name,g.rows)).join('')||'<p class="ps">Nenhum executivo ativo exibido para este filtro.</p>'}</div><p class="ps co-scope">O resumo geral considera toda a base do filtro, como a guia Agendas. Os cartões mostram apenas os executivos ativos; os totais gerais podem incluir registros fora desses cartões.</p><details class="co-method"><summary>Como interpretar esta visão</summary><p><b>Templates enviados:</b> eventos comerciais aceitos no período; <b>leads alcançados:</b> pessoas únicas com esses envios. Aceitação pela Meta não comprova entrega ou leitura.</p><p><b>Respostas:</b> pessoas únicas com mensagem do lead na jornada dentro do período, após uma retomada comercial e antes da próxima mensagem ativa. Inclui respostas a envios anteriores ao filtro, por isso não é uma taxa de resposta dos envios do período. A jornada não equivale à consulta direta de todas as mensagens do WipMessage.</p><p><b>Reuniões previstas:</b> data da reunião dentro do filtro, incluindo remarcações, como o card Reuniões previstas da guia Agendas. <b>Agendamentos gerados:</b> todos os leads com primeira criação de agenda no CRM no período, independentemente de template ou origem. Mesma regra do card Agendamentos gerados da guia Agendas. <b>Presentes:</b> reunião no período com Show-up registrado na mesma data, de qualquer origem, mesmo que a agenda tenha sido criada antes do filtro.</p><p><b>Contato solicitado:</b> etapa atual de todos os leads do executivo; sem filtro histórico de entrada, porque essa data não está disponível. Responsável atual no CRM em todos os indicadores. Os grupos podem se sobrepor e não formam um funil.</p><p>Histórico incompleto pode subestimar envios e respostas. Ausência de registro não comprova ausência de atendimento.</p></details>`;
 };
 const commercialPreviousIntro=updatePageIntro;
 updatePageIntro=function(id){commercialPreviousIntro(id);if(id==='com'){document.getElementById('page-title').textContent='A operação comercial, em uma visão.';document.getElementById('page-subtitle').textContent='Agenda prevista, presença e produtividade por executivo.';}};
+
+// O filtro de equipe acompanha estas duas guias; as demais mantêm o histórico.
+const introBeforeActiveTeam=updatePageIntro;
+updatePageIntro=function(id){
+ introBeforeActiveTeam(id);
+ const scoped=id==='com'||id==='acomp',select=document.getElementById('hunter-sel');
+ if(!select)return;
+ for(const option of select.options){const inactive=!!option.value&&!ACOMP_TEAM.includes(canonHunter(option.value));option.hidden=scoped&&inactive;option.disabled=scoped&&inactive;}
+ if(scoped&&selectedHunter&&!ACOMP_TEAM.includes(canonHunter(selectedHunter))){selectedHunter='';select.value='';}
+};
+
+updatePageIntro(activeTab);
