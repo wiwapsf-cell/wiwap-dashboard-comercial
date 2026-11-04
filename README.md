@@ -52,3 +52,16 @@ A meta semanal existente de 12 setups por executivo foi mantida: 24 para os dois
 Comercial mantém seu resumo geral da base filtrada, para reconciliação com Agendas; os cartões individuais passam a apenas dois. As faixas de horários e cálculos de Agendas da entrega anterior foram preservados. Nenhum dado histórico foi excluído e nenhum fluxo n8n foi alterado.
 
 Testados metas totais/individuais, progresso e restante com faturamento sintético, exclusão de outros executivos do faturamento da equipe, filtro contextual, gráfico de metas, apresentação móvel e preservação dos horários das 17h por pessoa. Testes não são auditoria de valores financeiros ao vivo. Publicação manual pelo GitHub.
+
+## Horários automáticos por executivo — 04/11/2026 (regra vigente)
+Substitui a grade fixa de horários por pessoa das versões anteriores. Cada linha de Patrícia Rezende e Vinicius Pedro mostra somente os horários efetivamente registrados nas reuniões daquele responsável no dia de referência e filtro selecionados, em ordem cronológica. O dia de referência continua sendo o fim do período selecionado.
+
+Trocar o responsável do card no CRM muda a pessoa à qual a reunião aparece atribuída; a coluna do horário da reunião é criada automaticamente para essa pessoa após a sincronização e a próxima leitura do painel. O horário continua vindo do campo da reunião: trocar responsável não altera a hora cadastrada.
+
+O subtotal de cada pessoa é a soma de suas colunas; horários sem preenchimento ou não reconhecidos ficam em coluna identificada como Horário não informado, sem sumir do total. Quando não há reuniões da pessoa no dia, mostra aviso e subtotal zero, sem colunas de horários fixos vazias. Reuniões de outros responsáveis permanecem no total geral, com aviso e detalhes para conferência.
+
+Mantidos contagens e percentuais, presença na mesma data da reunião, encerramento após uma hora, filtro de hunter e demais guias/metas. Apenas js/sdr.js e css/sdr.css alterados, além deste documento, a partir do ZIP (15) recebido.
+
+Testados reprodução de 19 reuniões com horários trocados entre os dois responsáveis, mudança de responsável sem mudança do total, separação de presenças às 17h, horários com minutos, filtro, preservação dos demais scripts e visualização no Chrome/celular. Dados de teste não são auditoria ao vivo dos cards de 04/11.
+
+Publicação: descompactar e substituir o conteúdo na raiz do repositório existente no GitHub. Nenhuma mudança de n8n necessária. Nenhuma publicação automática realizada.

@@ -218,3 +218,8 @@
 #sdr-horario-grid .agenda-general-grid .sdr-hcol-top{flex-direction:row;align-items:center}
 #sdr-horario-grid .agenda-general-grid .sdr-hbar{max-width:none}
 @media(max-width:650px){#sdr-horario-grid .agenda-general-grid .sdr-hcol{grid-template-columns:repeat(2,minmax(0,1fr))}#sdr-horario-grid .agenda-general-grid .sdr-pct-row{grid-column:1/-1}}
+
+/* Colunas adaptáveis: horários efetivos do dia, sem grade fixa por pessoa. */
+#sdr-horario-grid .agenda-slot-grid{grid-template-columns:repeat(var(--agenda-columns,4),minmax(0,1fr))}
+@media(max-width:800px){#sdr-horario-grid .agenda-slot-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){#sdr-horario-grid .agenda-slot-grid{grid-template-columns:minmax(0,1fr)}}

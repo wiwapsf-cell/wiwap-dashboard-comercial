@@ -1022,8 +1022,8 @@ function renderSDRKpis(){
  document.getElementById('sdr-kpis').innerHTML=cards.map(([label,value,description,color])=>`<div class="sdr-kc ${color}"><div class="sdr-kl">${label}</div><div class="sdr-kv ${color}">${value}</div><div class="sdr-ks">${description}</div></div>`).join('');
 }
 const AGENDA_EXECUTIVE_SCHEDULES=[
- {name:'Patrícia Rezende',slots:['Às 10h','Às 14h','Às 17h']},
- {name:'Vinicius Pedro',slots:['Às 11h','Às 15h','Às 17h']}
+ {name:'Patrícia Rezende'},
+ {name:'Vinicius Pedro'}
 ];
 function agendaStartMinute(raw){
  const v=String(raw||'').trim();
@@ -1042,13 +1042,14 @@ function agendaEnded(r,now=new Date()){
 }
 function normalizeHorarioSDR(raw){
  const minute=agendaStartMinute(raw);
- return minute!==null&&minute%60===0?'Às '+minute/60+'h':'Outro';
+ return minute===null?'Horário não informado':'Às '+Math.floor(minute/60)+'h'+(minute%60?String(minute%60).padStart(2,'0'):'');
 }
 function agendaScheduleRows(marked,name){return marked.filter(r=>normName(r.responsavel)===normName(name));}
 function agendaScheduledGroups(marked){
  return AGENDA_EXECUTIVE_SCHEDULES.map(schedule=>{
   const rows=agendaScheduleRows(marked,schedule.name);
-  return {...schedule,rows,unlisted:rows.filter(r=>!schedule.slots.includes(normalizeHorarioSDR(r.horario_agenda)))};
+  const slots=[...new Set(rows.map(r=>normalizeHorarioSDR(r.horario_agenda)))].sort((a,b)=>(agendaStartMinute(a)??1440)-(agendaStartMinute(b)??1440));
+  return {...schedule,rows,slots};
  });
 }
 function renderSDRHorario(){
@@ -1067,7 +1068,7 @@ function renderSDRHorario(){
  const groups=agendaScheduledGroups(marked);
  const displayed=new Set(groups.flatMap(g=>g.rows.filter(r=>g.slots.includes(normalizeHorarioSDR(r.horario_agenda)))));
  const outside=marked.filter(r=>!displayed.has(r));
- el.innerHTML=groups.map(g=>`<section class="agenda-executive-row"><h3>${botEscape(g.name)}</h3><div class="agenda-slot-grid">${g.slots.map(slot=>column(slot,g.rows.filter(r=>normalizeHorarioSDR(r.horario_agenda)===slot),slot)).join('')}${column('Total '+botEscape(g.name.split(' ')[0]),g.rows)}</div>${g.unlisted.length?`<p class="agenda-range-note">${g.unlisted.length} reunião(ões) deste responsável fora dos três horários atuais: incluídas no subtotal da pessoa.</p>`:''}</section>`).join('')+`<section class="agenda-general-row"><h3>Total geral do dia</h3><div class="agenda-general-grid">${column('Todos os responsáveis e horários',marked)}</div></section>`+
- (outside.length?`<details class="agenda-outside"><summary>${outside.length} reunião(ões) fora das faixas exibidas — mantidas nos totais</summary><p>Os subtotais de Patrícia e Vinicius incluem todos os horários da pessoa. O total geral também inclui outros responsáveis. Atribuição pelo responsável atual no CRM.</p><ul>${outside.slice(0,50).map(r=>`<li>#${botEscape(r.id_bitrix)} · ${botEscape(r.responsavel||'Sem responsável')} · ${botEscape(r.horario_agenda||'Horário não informado')}</li>`).join('')}</ul></details>`:'');
- const title=el.parentElement.querySelector('.ps');if(title)title.textContent='Dia de referência: '+ref.split('-').reverse().join('/')+'. Por responsável atual no CRM. Ausência de presença antes do encerramento do horário não é no-show.';
+ el.innerHTML=groups.map(g=>`<section class="agenda-executive-row"><h3>${botEscape(g.name)}</h3><div class="agenda-slot-grid" style="--agenda-columns:${Math.min(4,g.slots.length+1)}">${g.slots.map(slot=>column(slot,g.rows.filter(r=>normalizeHorarioSDR(r.horario_agenda)===slot),slot)).join('')}${column('Total '+botEscape(g.name.split(' ')[0]),g.rows)}</div>${!g.rows.length?'<p class="agenda-range-note">Nenhuma reunião registrada para este responsável no dia e filtro selecionados.</p>':''}</section>`).join('')+`<section class="agenda-general-row"><h3>Total geral do dia</h3><div class="agenda-general-grid">${column('Todos os responsáveis e horários',marked)}</div></section>`+
+ (outside.length?`<details class="agenda-outside"><summary>${outside.length} reunião(ões) de outros responsáveis — mantidas no total geral</summary><p>Os subtotais de Patrícia e Vinicius incluem todos os horários da pessoa. O total geral também inclui outros responsáveis. Atribuição pelo responsável atual no CRM.</p><ul>${outside.slice(0,50).map(r=>`<li>#${botEscape(r.id_bitrix)} · ${botEscape(r.responsavel||'Sem responsável')} · ${botEscape(r.horario_agenda||'Horário não informado')}</li>`).join('')}</ul></details>`:'');
+ const title=el.parentElement.querySelector('.ps');if(title)title.textContent='Dia de referência: '+ref.split('-').reverse().join('/')+'. Horários automáticos conforme as reuniões do responsável atual no CRM. Ausência de presença antes do encerramento do horário não é no-show.';
 }
