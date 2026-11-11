@@ -999,7 +999,11 @@ function agendaClock(now=new Date()){
  return {date:`${p.year}-${p.month}-${p.day}`,minute:Number(p.hour)*60+Number(p.minute)};
 }
 function sdrShowup(r){
- const entry=parseDateBR(nstr(novo(r.id_bitrix),'[Show-up] Data entrada'));
+ const raw=String(nstr(novo(r.id_bitrix),'[Show-up] Data entrada')||'').trim();
+ // Horários com fuso representam instantes; datas sem horário mantêm o dia cadastrado.
+ const zoned=/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}.*(?:Z|[+-]\d{2}:?\d{2})$/i.test(raw);
+ const timestamp=zoned?Date.parse(raw):NaN;
+ const entry=zoned?(Number.isFinite(timestamp)?brasilDateFormat.format(new Date(timestamp)):null):parseDateBR(raw);
  return !!entry&&entry===r.dt_apresentacao;
 }
 function renderSDRKpis(){
