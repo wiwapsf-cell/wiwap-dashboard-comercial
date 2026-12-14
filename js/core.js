@@ -68,7 +68,7 @@ function countBusinessDaysUpTo(year,month,day){
 }
 
 // ===== HUNTERS =====
-const HUNTERS_WHITELIST=['Ana Melo','Elizabete Soares','Jade Sena','Jose Rodrigo Moreira','Vinicius Pedro','Patrícia Rezende'];
+const HUNTERS_WHITELIST=['Ana Melo','Elizabete Soares','Jade Sena','Jose Rodrigo Moreira','Vinicius Pedro','Patrícia Rezende','Keitiely Aristeu'];
 const normName=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim();
 const WHITELIST_NORM=HUNTERS_WHITELIST.map(normName);
 function isHunter(name){return WHITELIST_NORM.includes(normName(name));}

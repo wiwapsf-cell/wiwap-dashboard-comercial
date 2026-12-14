@@ -1027,7 +1027,8 @@ function renderSDRKpis(){
 }
 const AGENDA_EXECUTIVE_SCHEDULES=[
  {name:'Patrícia Rezende'},
- {name:'Vinicius Pedro'}
+ {name:'Vinicius Pedro'},
+ {name:'Keitiely Aristeu'}
 ];
 function agendaStartMinute(raw){
  const v=String(raw||'').trim();
@@ -1073,6 +1074,6 @@ function renderSDRHorario(){
  const displayed=new Set(groups.flatMap(g=>g.rows.filter(r=>g.slots.includes(normalizeHorarioSDR(r.horario_agenda)))));
  const outside=marked.filter(r=>!displayed.has(r));
  el.innerHTML=groups.map(g=>`<section class="agenda-executive-row"><h3>${botEscape(g.name)}</h3><div class="agenda-slot-grid" style="--agenda-columns:${Math.min(4,g.slots.length+1)}">${g.slots.map(slot=>column(slot,g.rows.filter(r=>normalizeHorarioSDR(r.horario_agenda)===slot),slot)).join('')}${column('Total '+botEscape(g.name.split(' ')[0]),g.rows)}</div>${!g.rows.length?'<p class="agenda-range-note">Nenhuma reunião registrada para este responsável no dia e filtro selecionados.</p>':''}</section>`).join('')+`<section class="agenda-general-row"><h3>Total geral do dia</h3><div class="agenda-general-grid">${column('Todos os responsáveis e horários',marked)}</div></section>`+
- (outside.length?`<details class="agenda-outside"><summary>${outside.length} reunião(ões) de outros responsáveis — mantidas no total geral</summary><p>Os subtotais de Patrícia e Vinicius incluem todos os horários da pessoa. O total geral também inclui outros responsáveis. Atribuição pelo responsável atual no CRM.</p><ul>${outside.slice(0,50).map(r=>`<li>#${botEscape(r.id_bitrix)} · ${botEscape(r.responsavel||'Sem responsável')} · ${botEscape(r.horario_agenda||'Horário não informado')}</li>`).join('')}</ul></details>`:'');
+ (outside.length?`<details class="agenda-outside"><summary>${outside.length} reunião(ões) de outros responsáveis — mantidas no total geral</summary><p>Os subtotais de Patrícia, Vinicius e Keitiely incluem todos os horários da pessoa. O total geral também inclui outros responsáveis. Atribuição pelo responsável atual no CRM.</p><ul>${outside.slice(0,50).map(r=>`<li>#${botEscape(r.id_bitrix)} · ${botEscape(r.responsavel||'Sem responsável')} · ${botEscape(r.horario_agenda||'Horário não informado')}</li>`).join('')}</ul></details>`:'');
  const title=el.parentElement.querySelector('.ps');if(title)title.textContent='Dia de referência: '+ref.split('-').reverse().join('/')+'. Horários automáticos conforme as reuniões do responsável atual no CRM. Ausência de presença antes do encerramento do horário não é no-show.';
 }
